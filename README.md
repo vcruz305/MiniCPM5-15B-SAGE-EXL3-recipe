@@ -7,7 +7,7 @@ Serving recipes for **MiniCPM5-15B-A2.5B** quantized to EXL3 at **5.03 bpw** and
 | Setup | Folder | Engine | Status |
 |---|---|---|---|
 | One 24 GB card (RTX 4090) | [`rtx-4090/`](rtx-4090/README.md) | ExLlamaV3 fork + TabbyAPI, DSpark draft | Measured: TabbyAPI single stream, concurrency, long context, memory |
-| One DGX Spark (GB10) | [`dgx-spark/`](dgx-spark/README.md) | ExLlamaV3 fork + TabbyAPI, DSpark draft | Direct engine measured; TabbyAPI full-context pending |
+| One DGX Spark (GB10) | [`dgx-spark/`](dgx-spark/README.md) | ExLlamaV3 fork + TabbyAPI, DSpark draft | Measured: TabbyAPI single stream, concurrency, long context, memory |
 
 ## Required repositories and model links
 
@@ -52,7 +52,7 @@ The quality columns are copied from the Hugging Face model cards (greedy top-1 a
 
 ## Measured speed
 
-tok/s. Short prompts, single stream, TabbyAPI, FP16 cache, 300 new tokens. The "all" columns are medians of 12 requests (three prompts, four repeats each); code and prose are medians of 4. Long prompts, memory and per-prompt detail are in `rtx-4090/`.
+tok/s. Short prompts, single stream, TabbyAPI, FP16 cache, 300 new tokens. The "all" columns are medians of 12 requests (three prompts, four repeats each); code and prose are medians of 4. Long prompts, memory and per-prompt detail are in each folder. `dgx-spark/` rows are DSpark on; its draft-off figures are not published in this revision.
 
 | Setup | Pack | Draft | Temp 0, all | Temp 0, code | Temp 0, prose | Temp 1, all | Temp 1, code | Temp 1, prose |
 |---|---|---|---|---|---|---|---|---|
@@ -60,26 +60,23 @@ tok/s. Short prompts, single stream, TabbyAPI, FP16 cache, 300 new tokens. The "
 | `rtx-4090/` | 5.03 bpw | off | 184.1 | 183.8 | 184.6 | 184.3 | 184.8 | 184.1 |
 | `rtx-4090/` | 2.86 bpw | DSpark 3.17 | 310.5 | 430.4 | 246.3 | 233.9 | 276.9 | 190.2 |
 | `rtx-4090/` | 2.86 bpw | off | 209.7 | 208.7 | 209.9 | 209.9 | 209.9 | 210.3 |
+| `dgx-spark/` | 5.03 bpw | DSpark 4.12 | 127.5 | 190.0 | 105.1 | 112.0 | 138.7 | 96.0 |
+| `dgx-spark/` | 2.86 bpw | DSpark 3.17 | 145.7 | 228.3 | 132.4 | 129.0 | 137.9 | 104.0 |
 
-### Multi-stream concurrency (`rtx-4090/`)
+### Multi-stream concurrency
 
 `MAX_BATCH_SIZE=4`, temp 0, 300 tokens, median of 3 rounds. The drafter stands down with two or more streams, so these rows are non-speculative.
 
-| Pack | Streams | Total (tok/s) | Per stream (tok/s) |
-|---|---|---|---|
-| 5.03 bpw | 2 | 286.4 | 143.7 |
-| 5.03 bpw | 4 | 449.7 | 112.8 |
-| 2.86 bpw | 2 | 334.1 | 167.6 |
-| 2.86 bpw | 4 | 514.7 | 132.7 |
-
-### `dgx-spark/`: direct engine, not TabbyAPI
-
-Greedy, 256 new tokens, decode only, mean of per-prompt medians. Not comparable with the rows above.
-
-| Pack | DSpark (tok/s) | Draft off (tok/s) | TabbyAPI |
-|---|---|---|---|
-| 5.03 bpw | 145.6 (4.12 drafter) | 91.1, 91.6 | Pending TabbyAPI validation |
-| 2.86 bpw | 173.5 (3.17 drafter) | 111.5, 111.1 | Pending TabbyAPI validation |
+| Setup | Pack | Streams | Total (tok/s) | Per stream (tok/s) |
+|---|---|---|---|---|
+| `rtx-4090/` | 5.03 bpw | 2 | 286.4 | 143.7 |
+| `rtx-4090/` | 5.03 bpw | 4 | 449.7 | 112.8 |
+| `rtx-4090/` | 2.86 bpw | 2 | 334.1 | 167.6 |
+| `rtx-4090/` | 2.86 bpw | 4 | 514.7 | 132.7 |
+| `dgx-spark/` | 5.03 bpw | 2 | 124.9 | 62.9 |
+| `dgx-spark/` | 5.03 bpw | 4 | 175.9 | 44.3 |
+| `dgx-spark/` | 2.86 bpw | 2 | 149.3 | 75.5 |
+| `dgx-spark/` | 2.86 bpw | 4 | 213.6 | 53.9 |
 
 Full tables, methods and caveats are in each folder's README.
 
@@ -88,7 +85,7 @@ Full tables, methods and caveats are in each folder's README.
 | Card | Memory | Folder | Status |
 |---|---|---|---|
 | NVIDIA RTX 4090 | 24 GB (24,564 MiB reported) | `rtx-4090/` | TabbyAPI measured |
-| NVIDIA DGX Spark (GB10) | 121 GiB unified | `dgx-spark/` | Direct engine measured; TabbyAPI pending |
+| NVIDIA DGX Spark (GB10) | 121 GiB unified | `dgx-spark/` | TabbyAPI measured |
 
 Nothing else has been verified.
 
