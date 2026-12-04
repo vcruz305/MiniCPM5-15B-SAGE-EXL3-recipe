@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.log
+out/
+run/
+venv/
+.DS_Store
